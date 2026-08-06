@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gerador de Cartão de Emergência 5×9 cm</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:16px;background:#ececec;color:#111}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{font-size:12px;color:#444;margin-bottom:14px}
+  .app{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .panel-form{flex:1 1 360px;max-width:560px;background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+  fieldset{border:1px solid #bbb;border-radius:8px;margin:0 0 10px;padding:6px 10px 10px}
+  legend{font-weight:700;font-size:11.5px;padding:0 5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  .grid .full{grid-column:1/-1}
+  label{display:block;font-size:10.5px;font-weight:700;margin-bottom:2px}
+  input,select,textarea{width:100%;font-size:12px;padding:4px 6px;border:1px solid #888;border-radius:4px}
+  textarea{min-height:34px;resize:vertical}
+  .radios{display:flex;gap:12px;align-items:center;font-size:12px;padding:3px 0}
+  .radios label{margin:0;font-weight:400;display:flex;gap:4px;align-items:center}
+  .buttons{display:flex;gap:10px;margin-top:12px}
+  button{border:0;border-radius:6px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer}
+  #btnPrint{background:#000;color:#fff} #btnClear{background:#ccc}
+  .hint{font-size:11px;color:#555;margin-top:10px;line-height:1.5}
+
+  /* ---------- CARTÕES (tamanho real 9×5 cm) ---------- */
+  #printArea{display:flex;flex-direction:column;align-items:center}
+  .card{width:9cm;height:5cm;background:#fff;border:.4mm solid #000;color:#000;
+        padding:1.3mm 1.6mm;font-size:6.2pt;line-height:1.25;overflow:hidden;
+        -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lbl{font-weight:700;text-transform:uppercase;font-size:6pt}
+  .tiny{font-size:4.8pt;font-weight:400}
+  .line{border-bottom:.35mm solid #000;min-height:2.7mm;padding:0 .6mm;font-size:6.4pt;overflow:hidden;white-space:nowrap}
+  .multi{white-space:pre-line;font-size:5.8pt;border-bottom:none;min-height:0}
+  .chk{display:inline-block;width:2.4mm;height:2.4mm;border:.35mm solid #000;font:700 5.5pt/2.2mm Arial;text-align:center;vertical-align:middle;background:#fff}
+  .pill{background:#000;color:#fff;border-radius:2.2mm;padding:.5mm 1.4mm;font-weight:700;font-size:5.8pt}
+  .fold{width:9cm;border-top:.35mm dashed #777;margin:.6mm 0}
+
+  /* FRENTE */
+  .front{display:flex;flex-direction:column;gap:1.1mm}
+  .f-head{display:flex;gap:1.4mm}
+  .brand{background:#000;color:#fff;border-radius:.5mm;padding:.8mm 1.2mm;display:flex;gap:1.2mm;align-items:center;flex:0 0 3.05cm}
+  .brand .cross{font-size:10pt;line-height:1}
+  .brand .t1{font-size:6.4pt;font-weight:700}
+  .brand .t2{font-size:4.5pt}
+  .f-nasc{flex:1} .f-sexo{flex:0 0 2.7cm}
+  .sexo-row{display:flex;gap:1.6mm;margin:.4mm 0 .6mm}
+  .sexo-row span{display:flex;gap:.6mm;align-items:center;font-weight:700;font-size:6pt}
+  .bt-row{display:flex;gap:.7mm;align-items:center;flex-wrap:wrap;margin-top:.4mm}
+  .bt-wrap{display:flex;gap:.5mm;align-items:center}
+  .cont{display:flex;gap:1.4mm;flex:1}
+  .cont-icon{background:#000;color:#fff;border-radius:.5mm;flex:0 0 5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4mm}
+  .cont-icon .ph{font-size:8pt;line-height:1}
+  .cont-icon .tx{font-size:3.9pt;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .cont-col{flex:1;display:flex;flex-direction:column;gap:.7mm}
+  .rowline{display:flex;gap:.8mm;align-items:flex-end}
+  .rowline .line{flex:1}
+
+  /* VERSO (girado 180° para dobrar) */
+  .back{transform:rotate(180deg);display:flex;flex-direction:column;gap:1.1mm}
+  .b-row{display:flex;gap:1.6mm}
+  .b-main{flex:1.6} .b-side{flex:1}
+  .doa{display:flex;gap:1.6mm;margin-top:.5mm;align-items:center}
+  .doa span{display:flex;gap:.6mm;align-items:center}
+  .uteis{font-size:5.6pt;line-height:1.35}
+
+  @media print{
+    body{background:#fff;padding:0}
+    .no-print{display:none!important}
+    .card{page-break-inside:avoid}
+  }
+  @page{size:A4 portrait;margin:1cm}
+</style>
+</head>
+<body>
+<h1 class="no-print">🚑 Gerador de Cartão de Emergência (5 × 9 cm)</h1>
+<div class="sub no-print">Preencha os dados e imprima em tamanho real.</div>
+<div class="app">
+
+  <!-- ============ FORMULÁRIO ============ -->
+  <div class="panel-form no-print">
+    <fieldset><legend>Dados pessoais</legend>
+      <div class="grid">
+        <div class="full"><label>Nome completo</label><input id="fNome"></div>
+        <div><label>Nascimento (dd/mm/aaaa)</label><input id="fNasc" placeholder="00/00/0000" inputmode="numeric"></div>
+        <div><label>Sexo</label>
+          <div class="radios">
+            <label><input type="radio" name="sexo" id="sexoF"> Feminino</label>
+            <label><input type="radio" name="sexo" id="sexoM"> Masculino</label>
+          </div>
+        </div>
+        <div class="full"><label>Plano de saúde</label><input id="fPlano"></div>
+        <div class="full"><label>Tipo sanguíneo</label>
+          <select id="fSangue">
+            <option value="">— selecione —</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            <option value="NAO_SEI">Não sei</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Contatos de emergência</legend>
+      <div class="grid">
+        <div class="full"><label>Contato 1 – Nome</label><input id="fC1Nome"></div>
+        <div><label>Telefone</label><input id="fC1Tel" type="tel"></div>
+        <div><label>Parentesco</label><input id="fC1Par"></div>
+        <div class="full"><label>Contato 2 – Nome</label><input id="fC2Nome"></div>
+        <div><label>Telefone</label><input id="fC2Tel" type="tel"></div>
+        <div><label>Parentesco</label><input id="fC2Par"></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Informações médicas</legend>
+      <div class="grid">
+        <div class="full"><label>Alergias / doenças</label><textarea id="fAlergias"></textarea></div>
+        <div class="full"><label>Medicamentos controlados</label><textarea id="fMed"></textarea></div>
+        <div><label>Cidade onde reside</label><input id="fCidade"></div>
+        <div><label>UF</label><input id="fUf" maxlength="2" placeholder="SP"></div>
+        <div class="full"><label>Doador de órgãos?</label>
+          <div class="radios">
+            <label><input type="radio" name="doador" id="doaSim"> Sim</label>
+            <label><input type="radio" name="doador" id="doaNao"> Não</label>
+          </div>
+        </div>
+        <div class="full"><label>Outras informações importantes</label><textarea id="fOutras"></textarea></div>
+      </div>
+    </fieldset>
+  </div>
+
+  <!-- ============ PRÉ-VISUALIZAÇÃO / IMPRESSÃO ============ -->
+  <div>
+    <div id="printArea">
+      <!-- FRENTE -->
+      <div class="card front">
+        <div class="f-head">
+          <div class="brand"><span class="cross">✚</span>
+            <span><span class="t1">CARTÃO EMERGÊNCIA</span><br>
+            <span class="t2">www.cartaoemergencia.com.br</span></span>
+          </div>
+          <div class="f-nasc">
+            <span class="lbl">Nascimento</span> <span class="tiny">Formato: 00/00/0000</span>
+            <div class="line" id="pNasc"></div>
+          </div>
+          <div class="f-sexo">
+            <span class="lbl">Sexo</span> <span class="tiny">Marque com "X"</span>
+            <div class="sexo-row">
+              <span><span class="chk" id="pSexF"></span>F</span>
+              <span><span class="chk" id="pSexM"></span>M</span>
+            </div>
+            <span class="lbl">Plano de saúde</span>
+            <div class="line" id="pPlano"></div>
+          </div>
+        </div>
+        <div>
+          <span class="lbl">Nome completo</span>
+          <div class="line" id="pNome"></div>
+        </div>
+        <div>
+          <span class="lbl">Tipo sanguíneo</span> <span class="tiny">Marque com "X"</span>
+          <div class="bt-row">
+            <span class="bt-wrap"><span class="pill">A+</span><span class="chk" data-bt="A+"></span></span>
+            <span class="bt-wrap"><span class="pill">A-</span><span class="chk" data-bt="A-"></span></span>
+            <span class="bt-wrap"><span class="pill">B+</span><span class="chk" data-bt="B+"></span></span>
+            <span class="bt-wrap"><span class="pill">B-</span><span class="chk" data-bt="B-"></span></span>
+            <span class="bt-wrap"><span class="pill">AB+</span><span class="chk" data-bt="AB+"></span></span>
+            <span class="bt-wrap"><span class="pill">AB-</span><span class="chk" data-bt="AB-"></span></span>
+            <span class="bt-wrap"><span class="pill">O+</span><span class="chk" data-bt="O+"></span></span>
+            <span class="bt-wrap"><span class="pill">O-</span><span class="chk" data-bt="O-"></span></span>
+            <span class="bt-wrap"><span class="pill">NÃO SEI</span><span class="chk" data-bt="NAO_SEI"></span></span>
+          </div>
+        </div>
+        <div class="cont">
+          <div class="cont-icon"><span class="ph">☎</span><span class="tx">CONTATOS</span></div>
+          <div class="cont-col">
+            <div class="rowline"><span class="lbl">Nome:</span><div class="line" id="pC1Nome"></div></div>
+            <div class="rowline"><span class="lbl">Telefone:</span><div class="line" id="pC1Tel"></div></div>
+            <div class="rowline"><span class="lbl">Parentesco:</span><div class="line" id="pC1Par"></div></div>
+          </div>
+          <div class="cont-col">
+            <div class="rowline"><span class="lbl">Nome:</span><div class="line" id="pC2Nome"></div></div>
+            <div class="rowline"><span class="lbl">Telefone:</span><div class="line" id="pC2Tel"></div></div>
+            <div class="rowline"><span class="lbl">Parentesco:</span><div class="line" id="pC2Par"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fold"></div>
+
+      <!-- VERSO -->
+      <div class="card back">
+        <div class="b-row">
+          <div class="b-main">
+            <span class="lbl">Alergias / Doenças</span>
+            <div class="line multi" id="pAlergias"></div>
+          </div>
+          <div class="b-side">
+            <span class="lbl">Doador de órgãos</span> <span class="tiny">Marque com "X"</span>
+            <div class="doa">
+              <span><span class="pill">SIM</span><span class="chk" id="pDoaSim"></span></span>
+              <span><span class="pill">NÃO</span><span class="chk" id="pDoaNao"></span></span>
+            </div>
+          </div>
+        </div>
+        <div class="b-row">
+          <div class="b-main">
+            <span class="lbl">Medicamentos controlados</span>
+            <div class="line multi" id="pMed"></div>
+          </div>
+          <div class="b-side">
+            <span class="lbl">Cidade que reside</span> <span class="tiny">UF</span>
+            <div class="line"><span id="pCidade"></span> – <span id="pUf"></span></div>
+          </div>
+        </div>
+        <div class="b-row">
+          <div class="b-side">
+            <span class="lbl">Telefones úteis</span>
+            <div class="uteis">
+              <b>AMBULÂNCIA:</b> 192 &nbsp; <b>BOMBEIROS:</b> 193<br>
+              <b>POLÍCIA MILITAR:</b> 190<br>
+              <b>POLÍCIA RODOVIÁRIA:</b> 191
+            </div>
+          </div>
+          <div class="b-main">
+            <span class="lbl">Outras informações importantes</span>
+            <div class="line multi" id="pOutras"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="buttons no-print">
+      <button id="btnPrint">🖨️ Imprimir</button>
+      <button id="btnClear">Limpar</button>
+    </div>
+    <p class="hint no-print">
+      <b>Como imprimir:</b> na janela de impressão, deixe a escala em <b>100%</b> (desative “Ajustar à página”).
+      Imprima, recorte as duas metades e <b>dobre na linha tracejada</b>, colando uma face na outra —
+      o verso já está girado 180° para ficar certo após a dobra. O cartão final mede 9 × 5 cm.
+      Se quiser, plastifique para durar mais.
+    </p>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const bind=(i,o)=>{const el=$(i);el.addEventListener('input',()=>$(o).textContent=el.value);};
+['fNome:pNome','fPlano:pPlano','fC1Nome:pC1Nome','fC1Par:pC1Par','fC2Nome:pC2Nome','fC2Par:pC2Par',
+ 'fAlergias:pAlergias','fMed:pMed','fOutras:pOutras','fCidade:pCidade','fUf:pUf']
+ .forEach(p=>{const[i,o]=p.split(':');bind(i,o);});
+
+$('fNasc').addEventListener('input',e=>{
+  let v=e.target.value.replace(/\D/g,'').slice(0,8);
+  if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);
+  e.target.value=v; $('pNasc').textContent=v;
+});
+const tel=v=>{v=v.replace(/\D/g,'').slice(0,11);
+  if(v.length>10)return`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  if(v.length>6)return`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;
+  if(v.length>2)return`(${v.slice(0,2)}) ${v.slice(2)}`;
+  if(v.length>0)return`(${v}`;return'';};
+[['fC1Tel','pC1Tel'],['fC2Tel','pC2Tel']].forEach(([i,o])=>
+  $(i).addEventListener('input',e=>{e.target.value=tel(e.target.value);$(o).textContent=e.target.value;}));
+
+document.querySelectorAll('input[name=sexo]').forEach(r=>r.addEventListener('change',()=>{
+  $('pSexF').textContent=$('sexoF').checked?'X':'';
+  $('pSexM').textContent=$('sexoM').checked?'X':'';}));
+document.querySelectorAll('input[name=doador]').forEach(r=>r.addEventListener('change',()=>{
+  $('pDoaSim').textContent=$('doaSim').checked?'X':'';
+  $('pDoaNao').textContent=$('doaNao').checked?'X':'';}));
+$('fSangue').addEventListener('change',()=>{
+  document.querySelectorAll('.chk[data-bt]').forEach(c=>c.textContent='');
+  const v=$('fSangue').value;
+  if(v){const el=document.querySelector(`.chk[data-bt="${v}"]`);if(el)el.textContent='X';}});
+
+$('btnPrint').onclick=()=>window.print();
+const OUTS=['pNome','pNasc','pPlano','pC1Nome','pC1Tel','pC1Par','pC2Nome','pC2Tel','pC2Par',
+ 'pAlergias','pMed','pOutras','pCidade','pUf','pSexF','pSexM','pDoaSim','pDoaNao'];
+$('btnClear').onclick=()=>{
+  document.querySelectorAll('.panel-form input,.panel-form textarea,.panel-form select')
+    .forEach(el=>{if(el.type==='radio')el.checked=false;else el.value='';});
+  OUTS.forEach(id=>$(id).textContent='');
+  document.querySelectorAll('.chk[data-bt]').forEach(c=>c.textContent='');
+};
+</script>
+</body>
+</html>
